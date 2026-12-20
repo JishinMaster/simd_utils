@@ -384,7 +384,7 @@ vfnmsub.vf vd, rs1, vs2, vm
 #warning "RVV v0.7, NO_RTZ"
 #endif
 
-#if defined(__clang__) || (defined(__GNUC__) && __GNUC__ < 11)
+#if (defined(__clang__) && __clang_major__ < 17) || (!defined(__clang__) && defined(__GNUC__) && __GNUC__ < 11)
 #warning "RVV intrinsics v0.10"
 
 #ifdef NO_RTZ
