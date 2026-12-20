@@ -720,21 +720,23 @@ static inline void sumf_vec(float *src, float *dst, int len)
 {
     size_t i;
     float *src_tmp = src;
-    i = VSETVL32(len);
-    V_ELT_FLOAT vacc = VLOAD1_FLOAT(0.0f, i);
+    size_t vec_size = VSETVL32(4096);
+    V_ELT_FLOAT vacc = VLOAD1_FLOAT(0.0f, vec_size);
 
 #if 1
-    vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, i);
-    size_t i_last;
+    vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, 1);
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
         V_ELT_FLOAT va = VLOAD_FLOAT(src_tmp, i);
-        vacc = VADD_FLOAT(vacc, va, i);
+        // only full vectors go to vacc; a shorter one is reduced directly
+        if (i == vec_size)
+            vacc = VADD_FLOAT(vacc, va, i);
+        else
+            acc = VREDSUM_FLOAT(acc, va, acc, i);
         src_tmp += i;
-        i_last = i;
     }
 
-    acc = VREDSUM_FLOAT(acc, vacc, acc, i_last);
+    acc = VREDSUM_FLOAT(acc, vacc, acc, vec_size);
     VSTORE_FLOATHH(dst, acc, 1);
 #else
     float acc[MAX_ELTS32];
@@ -766,22 +768,24 @@ static inline void dotf_vec(float *src1, float *src2, int len, float *dst)
     size_t i;
     float *src_tmp1 = src1;
     float *src_tmp2 = src2;
-    i = VSETVL32(len);
-    V_ELT_FLOAT vacc = VLOAD1_FLOAT(0.0f, i);
+    size_t vec_size = VSETVL32(4096);
+    V_ELT_FLOAT vacc = VLOAD1_FLOAT(0.0f, vec_size);
 
-    vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, i);
-    size_t i_last;
+    vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, 1);
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
         V_ELT_FLOAT va = VLOAD_FLOAT(src_tmp1, i);
         V_ELT_FLOAT vb = VLOAD_FLOAT(src_tmp2, i);
-        vacc = VFMACC_FLOAT(vacc, va, vb, i);
+        // only full vectors go to vacc; a shorter one is reduced directly
+        if (i == vec_size)
+            vacc = VFMACC_FLOAT(vacc, va, vb, i);
+        else
+            acc = VREDSUM_FLOAT(acc, VMUL_FLOAT(va, vb, i), acc, i);
         src_tmp1 += i;
         src_tmp2 += i;
-        i_last = i;
     }
 
-    acc = VREDSUM_FLOAT(acc, vacc, acc, i_last);
+    acc = VREDSUM_FLOAT(acc, vacc, acc, vec_size);
     VSTORE_FLOATHH(dst, acc, 1);
 }
 
@@ -792,15 +796,12 @@ static inline void dotcf_vec(complex32_t *src1, complex32_t *src2, int len, comp
     float *src2_tmp = (float *) src2;
     int cplx_len = 2 * len;
 
-    i = VSETVL32(cplx_len);
-    V_ELT_FLOATH vacc_Re = VLOAD1_FLOATH(0.0f, i);
-    V_ELT_FLOATH vacc_Im = VLOAD1_FLOATH(0.0f, i);
-
-    vfloat32m1_t acc_Re = vfmv_v_f_f32m1(0.0f, i);
-    vfloat32m1_t acc_Im = vfmv_v_f_f32m1(0.0f, i);
-    size_t i_last;
-
     int vec_size = VSETVL32(4096);
+    V_ELT_FLOATH vacc_Re = VLOAD1_FLOATH(0.0f, vec_size / 2);
+    V_ELT_FLOATH vacc_Im = VLOAD1_FLOATH(0.0f, vec_size / 2);
+
+    vfloat32m1_t acc_Re = vfmv_v_f_f32m1(0.0f, 1);
+    vfloat32m1_t acc_Im = vfmv_v_f_f32m1(0.0f, 1);
     int nb_elts = 0;
 
     for (; (i = VSETVL32(cplx_len)) >= vec_size; cplx_len -= i) {
@@ -818,12 +819,11 @@ static inline void dotcf_vec(complex32_t *src1, complex32_t *src2, int len, comp
         vacc_Im = VADD_FLOATH(vacc_Im, dstIm_vec, i);
         src1_tmp += i;
         src2_tmp += i;
-        i_last = i;
         nb_elts += vec_size;
     }
 
-    acc_Re = VREDSUM_FLOATH(acc_Re, vacc_Re, acc_Re, i_last);
-    acc_Im = VREDSUM_FLOATH(acc_Im, vacc_Im, acc_Im, i_last);
+    acc_Re = VREDSUM_FLOATH(acc_Re, vacc_Re, acc_Re, vec_size / 2);
+    acc_Im = VREDSUM_FLOATH(acc_Im, vacc_Im, acc_Im, vec_size / 2);
     VSTORE_FLOATHH(&(dst->re), acc_Re, 1);
     VSTORE_FLOATHH(&(dst->im), acc_Im, 1);
 
@@ -1171,17 +1171,16 @@ static inline void powerspectf_interleaved_vec(complex32_t *src, float *dst, int
     float *dst_tmp = dst;
 
 #if 1
-    int cplx_len = 2 * len;
-
-    for (; (i = VSETVL32(cplx_len)) > 0; cplx_len -= i) {
+    // i counts complex elements: 2*i floats are read and i floats are written
+    for (; (i = VSETVL32H(len)) > 0; len -= i) {
         V_ELT_FLOATH dstRe_vec;
         V_ELT_FLOATH dstIm_vec;
         VLOAD_FLOATH2(&dstRe_vec, &dstIm_vec, src_tmp, i);
         V_ELT_FLOATH re2 = VMUL_FLOATH(dstRe_vec, dstRe_vec, i);
         V_ELT_FLOATH tmp = VFMACC_FLOATH(re2, dstIm_vec, dstIm_vec, i);
         VSTORE_FLOATH(dst_tmp, tmp, i);
-        src_tmp += i;
-        dst_tmp += i / 2;
+        src_tmp += 2 * i;
+        dst_tmp += i;
     }
 #else
 
@@ -1209,9 +1208,8 @@ static inline void magnitudef_interleaved_vec(complex32_t *src, float *dst, int 
     float *dst_tmp = dst;
 
 #if 1
-    int cplx_len = 2 * len;
-
-    for (; (i = VSETVL32(cplx_len)) > 0; cplx_len -= i) {
+    // i counts complex elements: 2*i floats are read and i floats are written
+    for (; (i = VSETVL32H(len)) > 0; len -= i) {
         V_ELT_FLOATH dstRe_vec;
         V_ELT_FLOATH dstIm_vec;
         VLOAD_FLOATH2(&dstRe_vec, &dstIm_vec, src_tmp, i);
@@ -1219,8 +1217,8 @@ static inline void magnitudef_interleaved_vec(complex32_t *src, float *dst, int 
         V_ELT_FLOATH tmp = VFMACC_FLOATH(re2, dstIm_vec, dstIm_vec, i);
         tmp = VSQRT_FLOATH(tmp, i);
         VSTORE_FLOATH(dst_tmp, tmp, i);
-        src_tmp += i;
-        dst_tmp += i / 2;
+        src_tmp += 2 * i;
+        dst_tmp += i;
     }
 #else
     for (; (i = VSETVL32(len)) > 0; len -= i) {
@@ -1280,27 +1278,31 @@ static inline void mineveryf_vec(float *src1, float *src2, float *dst, int len)
 
 static inline void minmaxf_vec(float *src, int len, float *min_value, float *max_value)
 {
-    size_t i, i_last;
+    size_t i;
+    size_t vec_size = VSETVL32(4096);
 
     float *src_tmp = src;
-
-    i = VSETVL32(len);
 
     vfloat32m1_t min0 = VLOAD_FLOATHH(src_tmp, 1);  // or vfmv_v_f_f32m1
     vfloat32m1_t max0 = min0;
     V_ELT_FLOAT minv, maxv, v1;
-    minv = VLOAD_FLOAT(src_tmp, i);
+    minv = VLOAD1_FLOAT(src[0], vec_size);
     maxv = minv;
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
         v1 = VLOAD_FLOAT(src_tmp, i);
-        minv = VMIN_FLOAT(v1, minv, i);
-        maxv = VMAX_FLOAT(v1, maxv, i);
+        // only full vectors go to minv/maxv; a shorter one is reduced directly
+        if (i == vec_size) {
+            minv = VMIN_FLOAT(v1, minv, i);
+            maxv = VMAX_FLOAT(v1, maxv, i);
+        } else {
+            min0 = VREDMIN_FLOAT(min0, v1, min0, i);
+            max0 = VREDMAX_FLOAT(max0, v1, max0, i);
+        }
         src_tmp += i;
-        i_last = i;
     }
-    min0 = VREDMIN_FLOAT(min0, minv, min0, i_last);
-    max0 = VREDMAX_FLOAT(max0, maxv, max0, i_last);
+    min0 = VREDMIN_FLOAT(min0, minv, min0, vec_size);
+    max0 = VREDMAX_FLOAT(max0, maxv, max0, vec_size);
     VSTORE_FLOATHH(min_value, min0, 1);
     VSTORE_FLOATHH(max_value, max0, 1);
 }
@@ -2442,27 +2444,17 @@ static inline void vectorSlopef_vec(float *dst, int len, float offset, float slo
     size_t i;
     float *dst_tmp = dst;
 
-    float __attribute__((aligned(64))) coef_max[MAX_ELTS32];
+    int done = 0;  // number of elements already written
 
-    // to be improved!
-    for (int s = 0; s < MAX_ELTS32; s++) {
-        coef_max[s] = (float) (s) *slope;
-    }
-
-    i = VSETVL32(len);
-
-    V_ELT_FLOAT coef = VLOAD_FLOAT(coef_max, i);
-    V_ELT_FLOAT slope_vec = VLOAD1_FLOAT((float) (i) *slope, i);
-    V_ELT_FLOAT curVal = VADD1_FLOAT(coef, offset, i);
-
-    VSTORE_FLOAT(dst_tmp, curVal, i);
-    dst_tmp += i;
-    len -= i;
+    // 0, slope, 2*slope, ...
+    size_t vec_size = VSETVL32(4096);
+    V_ELT_FLOAT coef = VMUL1_FLOAT(VCVT_UINT_FLOAT(VID_UINT(vec_size), vec_size), slope, vec_size);
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
-        curVal = VADD_FLOAT(curVal, slope_vec, i);
+        V_ELT_FLOAT curVal = VADD1_FLOAT(coef, (float) done * slope + offset, i);
         VSTORE_FLOAT(dst_tmp, curVal, i);
         dst_tmp += i;
+        done += i;
     }
 }
 
@@ -2623,38 +2615,22 @@ static inline void truncf_vec(float *src, float *dst, int len)
 static inline void flipf_vec(float *src, float *dst, int len)
 {
     size_t i;
-    i = VSETVL32(len);
-    int vec_size = VSETVL32(4096);
-    float *src_tmp = src + len - i;
+    size_t vec_size = VSETVL32(4096);
+    float *src_tmp = src + len;
     float *dst_tmp = dst;
 
-#if MAX_ELTS32 == 32
-    // max vector size is 1024bits, but could be less (128bits on C906 core)
-    uint32_t index[32] = {31, 30, 29, 28, 27, 26, 25, 24, 23, 22, 21, 20,
-                          19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7,
-                          6, 5, 4, 3, 2, 1, 0};
-#else
-    uint32_t index[MAX_ELTS32];
-    for (int l = 0; l < MAX_ELTS32; l++)
-        index[l] = MAX_ELTS32 - l - 1;
-#endif
-
-    V_ELT_UINT index_vec = VLOAD_UINT(index + MAX_ELTS32 - vec_size, i);
+    V_ELT_UINT id_vec = VID_UINT(vec_size);
+    // vec_size - 1, ..., 1, 0
+    V_ELT_UINT index_vec = VRSUB1_UINT(id_vec, vec_size - 1, vec_size);
     V_ELT_FLOAT a, b;
-    for (; (i = VSETVL32(len)) >= vec_size; len -= i) {
-        a = VLOAD_FLOAT(src_tmp, i);
-        b = VGATHER_FLOAT(a, index_vec, i);
-        VSTORE_FLOAT(dst_tmp, b, i);
+    for (; (i = VSETVL32(len)) > 0; len -= i) {
         src_tmp -= i;
-        dst_tmp += i;
-    }
-
-    if (i) {
-        src_tmp = src;
-        index_vec = VLOAD_UINT(index + MAX_ELTS32 - i, i);
+        if (i != vec_size)
+            index_vec = VRSUB1_UINT(id_vec, i - 1, i);
         a = VLOAD_FLOAT(src_tmp, i);
         b = VGATHER_FLOAT(a, index_vec, i);
         VSTORE_FLOAT(dst_tmp, b, i);
+        dst_tmp += i;
     }
 }
 #else
@@ -3095,7 +3071,6 @@ static inline void sigmoidf_vec(float *src, float *dst, int len)
 static inline void softmaxf_vec(float *src, float *dst, int len)
 {
     size_t i;
-    size_t i_last;
     float *src_tmp = src;
     float *dst_tmp = dst;
     size_t len_ori = len;
@@ -3112,8 +3087,9 @@ static inline void softmaxf_vec(float *src, float *dst, int len)
     V_ELT_FLOATH cephes_exp_p5_vec = VLOAD1_FLOATH(c_cephes_exp_p5, i);
     V_ELT_FLOATH Op5_vec = VLOAD1_FLOATH(0.5f, i);
 
-    V_ELT_FLOATH vacc = VLOAD1_FLOATH(0.0f, i);
-    vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, i);
+    size_t vec_size = VSETVL32H(4096);
+    V_ELT_FLOATH vacc = VLOAD1_FLOATH(0.0f, vec_size);
+    vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, 1);
     float acc_scalar = 0.0f;
 
     VSTORE_FLOATHH(&acc_scalar, acc, 1);
@@ -3123,13 +3099,16 @@ static inline void softmaxf_vec(float *src, float *dst, int len)
         va = exp_ps(va, Op5_vec, cephes_exp_p1_vec,
                     cephes_exp_p2_vec, cephes_exp_p3_vec,
                     cephes_exp_p4_vec, cephes_exp_p5_vec, i);
-        vacc = VADD_FLOATH(vacc, va, i);
+        // only full vectors go to vacc; a shorter one is reduced directly
+        if (i == vec_size)
+            vacc = VADD_FLOATH(vacc, va, i);
+        else
+            acc = VREDSUM_FLOATH(acc, va, acc, i);
         VSTORE_FLOATH(dst_tmp, va, i);
         src_tmp += i;
         dst_tmp += i;
-        i_last = i;
     }
-    acc = VREDSUM_FLOATH(acc, vacc, acc, i_last);
+    acc = VREDSUM_FLOATH(acc, vacc, acc, vec_size);
     VSTORE_FLOATHH(&acc_scalar, acc, 1);
 
     len = len_ori;
