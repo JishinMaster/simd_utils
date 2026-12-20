@@ -887,7 +887,10 @@ static inline vfloat32m4_t VMERGE_FLOAT(vbool8_t mask, vfloat32m4_t op1, vfloat3
 {
     return __riscv_vmerge_vvm_f32m4(op1, op2, mask, vl);
 }
-#define VMUL1_FLOAT_MASK __riscv_vfmul_vf_f32m4_m
+static inline vfloat32m4_t VMUL1_FLOAT_MASK(vbool8_t mask, vfloat32m4_t op1, float op2, size_t vl)
+{
+    return __riscv_vfmul_vf_f32m4_mu(mask, op1, op1, op2, vl);
+}
 
 #define VSQRT_FLOAT __riscv_vfsqrt_v_f32m4
 #define VLE_FLOAT_STRIDE __riscv_vlse32_v_f32m4
@@ -926,8 +929,14 @@ static inline vfloat32m4_t VMERGE1_FLOAT(vbool8_t mask, vfloat32m4_t op1, float 
 #define VNE1_INT_BOOL __riscv_vmsne_vx_i32m4_b8
 #define VLT1_INT_BOOL __riscv_vmslt_vx_i32m4_b8
 #define VLE1_INT_BOOL __riscv_vmsle_vx_i32m4_b8
-#define VADD1_INT_MASK __riscv_vadd_vx_i32m4_m
-#define VSUB1_INT_MASK __riscv_vsub_vx_i32m4_m
+static inline vint32m4_t VADD1_INT_MASK(vbool8_t mask, vint32m4_t op1, int32_t op2, size_t vl)
+{
+    return __riscv_vadd_vx_i32m4_mu(mask, op1, op1, op2, vl);
+}
+static inline vint32m4_t VSUB1_INT_MASK(vbool8_t mask, vint32m4_t op1, int32_t op2, size_t vl)
+{
+    return __riscv_vsub_vx_i32m4_mu(mask, op1, op1, op2, vl);
+}
 #define VSUB1_INT __riscv_vsub_vx_i32m4
 #define VOR1_INT __riscv_vor_vx_i32m4
 #define VSRA1_INT __riscv_vsra_vx_i32m4
@@ -1015,13 +1024,19 @@ static inline void VSTORE_FLOATH2(float *base, vfloat32m2_t v0, vfloat32m2_t v1,
 #define VXOR1_INTH __riscv_vxor_vx_i32m2
 #define VADD_FLOATH __riscv_vfadd_vv_f32m2
 #define VADD1_FLOATH __riscv_vfadd_vf_f32m2
-#define VADD1_FLOATH_MASK __riscv_vfadd_vf_f32m2_m
+static inline vfloat32m2_t VADD1_FLOATH_MASK(vbool16_t mask, vfloat32m2_t op1, float op2, size_t vl)
+{
+    return __riscv_vfadd_vf_f32m2_mu(mask, op1, op1, op2, vl);
+}
 #define VSUB_FLOATH __riscv_vfsub_vv_f32m2
 #define VSUB1_FLOATH __riscv_vfsub_vf_f32m2    // v2 = v1 - f
 #define VRSUB1_FLOATH __riscv_vfrsub_vf_f32m2  // v2 = f - v1
 #define VMUL_FLOATH __riscv_vfmul_vv_f32m2
 #define VMUL1_FLOATH __riscv_vfmul_vf_f32m2
-#define VMUL1_FLOATH_MASK __riscv_vfmul_vf_f32m2_m
+static inline vfloat32m2_t VMUL1_FLOATH_MASK(vbool16_t mask, vfloat32m2_t op1, float op2, size_t vl)
+{
+    return __riscv_vfmul_vf_f32m2_mu(mask, op1, op1, op2, vl);
+}
 #define VDIV_FLOATH __riscv_vfdiv_vv_f32m2
 #define VDIV1_FLOATH __riscv_vfdiv_vf_f32m2
 #define VRDIV1_FLOATH __riscv_vfrdiv_vf_f32m2
@@ -1085,22 +1100,26 @@ static inline vfloat32m2_t VMERGE1_FLOATH(vbool16_t mask, vfloat32m2_t op1, floa
 #define VSTORE_INTH __riscv_vse32_v_i32m2
 #define VADD_INTH __riscv_vadd_vv_i32m2
 #define VADD1_INTH __riscv_vadd_vx_i32m2
-#define VADD1_INTH_MASK __riscv_vadd_vx_i32m2_m
-static inline vint32m2_t VADD1_INTH_MASKEDOFF(vbool16_t mask, vint32m2_t op1, vint32m2_t maskedoff, int32_t op2, size_t vl)
+static inline vint32m2_t VADD1_INTH_MASK(vbool16_t mask, vint32m2_t op1, int32_t op2, size_t vl)
 {
-    op1 = __riscv_vmerge_vvm_i32m2(maskedoff, op1, mask, vl);
-    return __riscv_vadd_vx_i32m2_m(mask, op1, op2, vl);
+    return __riscv_vadd_vx_i32m2_mu(mask, op1, op1, op2, vl);
 }
-static inline vint64m2_t VADD1_INT64H_MASKEDOFF(vbool32_t mask, vint64m2_t op1, vint64m2_t maskedoff, int64_t op2, size_t vl)
+static inline vint32m2_t VADD1_INTH_MASKEDOFF(vbool16_t mask, vint32m2_t maskedoff, vint32m2_t op1, int32_t op2, size_t vl)
 {
-    op1 = __riscv_vmerge_vvm_i64m2(maskedoff, op1, mask, vl);
-    return __riscv_vadd_vx_i64m2_m(mask, op1, op2, vl);
+    return __riscv_vadd_vx_i32m2_mu(mask, maskedoff, op1, op2, vl);
+}
+static inline vint64m2_t VADD1_INT64H_MASKEDOFF(vbool32_t mask, vint64m2_t maskedoff, vint64m2_t op1, int64_t op2, size_t vl)
+{
+    return __riscv_vadd_vx_i64m2_mu(mask, maskedoff, op1, op2, vl);
 }
 #define VMUL_INTH __riscv_vmul_vv_i32m2
 #define VMUL1_INTH __riscv_vmul_vx_i32m2
 #define VSUB_INTH __riscv_vsub_vv_i32m2
 #define VSUB1_INTH __riscv_vsub_vx_i32m2
-#define VSUB1_INTH_MASK __riscv_vsub_vx_i32m2_m
+static inline vint32m2_t VSUB1_INTH_MASK(vbool16_t mask, vint32m2_t op1, int32_t op2, size_t vl)
+{
+    return __riscv_vsub_vx_i32m2_mu(mask, op1, op1, op2, vl);
+}
 #define VAND1_INTH __riscv_vand_vx_i32m2
 #define VAND_INTH __riscv_vand_vv_i32m2
 #define VXOR_INTH __riscv_vxor_vv_i32m2
@@ -1288,7 +1307,10 @@ static inline vfloat64m2_t VMERGE1_DOUBLEH(vbool32_t mask, vfloat64m2_t op1, dou
 {
     return __riscv_vfmerge_vfm_f64m2(op1, op2, mask, vl);
 }
-#define VMUL1_DOUBLEH_MASK __riscv_vfmul_vf_f64m2_m
+static inline vfloat64m2_t VMUL1_DOUBLEH_MASK(vbool32_t mask, vfloat64m2_t op1, double op2, size_t vl)
+{
+    return __riscv_vfmul_vf_f64m2_mu(mask, op1, op1, op2, vl);
+}
 #define VEQ1_DOUBLEH_BOOLH __riscv_vmfeq_vf_f64m2_b32
 #define VEQ_DOUBLEH_BOOLH __riscv_vmfeq_vv_f64m2_b32
 #define VGE1_DOUBLEH_BOOLH __riscv_vmfge_vf_f64m2_b32
@@ -1296,12 +1318,13 @@ static inline vfloat64m2_t VMERGE1_DOUBLEH(vbool32_t mask, vfloat64m2_t op1, dou
 #define VNE1_DOUBLEH_BOOLH __riscv_vmfne_vf_f64m2_b32
 #define VLT1_DOUBLEH_BOOLH __riscv_vmflt_vf_f64m2_b32
 #define VLE1_DOUBLEH_BOOLH __riscv_vmfle_vf_f64m2_b32
-#define VADD1_DOUBLEH_MASK __riscv_vfadd_vf_f64m2_m
-#define VMUL1_DOUBLEH_MASK __riscv_vfmul_vf_f64m2_m
-static inline vfloat64m2_t VADD1_DOUBLEH_MASKEDOFF(vbool32_t mask, vfloat64m2_t op1, vfloat64m2_t maskedoff, double op2, size_t vl)
+static inline vfloat64m2_t VADD1_DOUBLEH_MASK(vbool32_t mask, vfloat64m2_t op1, double op2, size_t vl)
 {
-    op1 = __riscv_vmerge_vvm_f64m2(maskedoff, op1, mask, vl);
-    return __riscv_vfadd_vf_f64m2_m(mask, op1, op2, vl);
+    return __riscv_vfadd_vf_f64m2_mu(mask, op1, op1, op2, vl);
+}
+static inline vfloat64m2_t VADD1_DOUBLEH_MASKEDOFF(vbool32_t mask, vfloat64m2_t maskedoff, vfloat64m2_t op1, double op2, size_t vl)
+{
+    return __riscv_vfadd_vf_f64m2_mu(mask, maskedoff, op1, op2, vl);
 }
 
 // INT64H
@@ -1315,7 +1338,10 @@ static inline vfloat64m2_t VADD1_DOUBLEH_MASKEDOFF(vbool32_t mask, vfloat64m2_t 
 #define VEQ1_INTH_BOOL64H __riscv_vmseq_vx_i64m2_b32
 #define VEQ1_INTH_BOOL64H __riscv_vmseq_vx_i64m2_b32
 #define VGT1_INTH_BOOL64H __riscv_vmsgt_vx_i64m2_b32
-#define VSUB1_INT64H_MASK __riscv_vsub_vx_i64m2_m
+static inline vint64m2_t VSUB1_INT64H_MASK(vbool32_t mask, vint64m2_t op1, int64_t op2, size_t vl)
+{
+    return __riscv_vsub_vx_i64m2_mu(mask, op1, op1, op2, vl);
+}
 static inline vint64m2_t VMERGE_INT64H(vbool32_t mask, vint64m2_t op1, vint64m2_t op2, size_t vl)
 {
     return __riscv_vmerge_vvm_i64m2(op1, op2, mask, vl);
@@ -1325,7 +1351,10 @@ static inline vint64m2_t VMERGE1_INT64H(vbool32_t mask, vint64m2_t op1, int64_t 
 {
     return __riscv_vmerge_vxm_i64m2(op1, op2, mask, vl);
 }
-#define VADD1_INT64H_MASK __riscv_vadd_vx_i64m2_m
+static inline vint64m2_t VADD1_INT64H_MASK(vbool32_t mask, vint64m2_t op1, int64_t op2, size_t vl)
+{
+    return __riscv_vadd_vx_i64m2_mu(mask, op1, op1, op2, vl);
+}
 
 #define VSTORE_INT64H __riscv_vse64_v_i64m2
 
