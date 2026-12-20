@@ -25,7 +25,7 @@ void addf_vec(float *a, float *b, float *c, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(a + l, i);
@@ -44,7 +44,7 @@ static inline void addcf_vec(float *src, float value, float *dst, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(src + l, i);
@@ -62,7 +62,7 @@ static inline void mulf_vec(float *a, float *b, float *c, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(a + l, i);
@@ -81,7 +81,7 @@ static inline void divf_vec(float *a, float *b, float *c, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(a + l, i);
@@ -100,7 +100,7 @@ static inline void subf_vec(float *a, float *b, float *c, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(a + l, i);
@@ -118,7 +118,7 @@ static inline void subcrevf_vec(float *src, float value, float *dst, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va;
@@ -135,7 +135,7 @@ static inline void muladdf_vec(float *a, float *b, float *c, float *dst, int len
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va, vb, vc;
@@ -155,7 +155,7 @@ static inline void mulcaddf_vec(float *a, float b, float *c, float *dst, int len
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va, vc;
@@ -174,7 +174,7 @@ static inline void mulcaddcf_vec(float *a, float b, float c, float *dst, int len
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va, vc;
@@ -193,7 +193,7 @@ static inline void muladdcf_vec(float *a, float *b, float c, float *dst, int len
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va, vb, vc;
@@ -213,7 +213,7 @@ static inline void mulcf_vec(float *src, float value, float *dst, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va;
@@ -584,13 +584,14 @@ static inline void sumf_vec(float *src, float *dst, int len)
         // set predicate
         i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va = VLOAD_FLOAT(src + l, i);
-        vacc = VADD_FLOAT(vacc, va, i);
+        // the last vector can be partial: keep the other lanes of vacc
+        vacc = VADD_FLOAT_MASK(i, vacc, va, i);
     }
 #if 0  // ordered sum
 	float tmp = 0.0f;
-    *dst = VREDSUMORD_FLOAT(tmp, vacc, i);
+    *dst = VREDSUMORD_FLOAT(tmp, vacc, svptrue_b32());
 #else
-    *dst = VREDSUM_FLOAT(vacc, i);
+    *dst = VREDSUM_FLOAT(vacc, svptrue_b32());
 #endif
 }
 
@@ -601,7 +602,6 @@ static inline void meanf_vec(float *src, float *dst, int len)
     *dst *= coeff;
 }
 
-#warning "TODO : result not good enough"
 static inline void dotf_vec(float *src1, float *src2, int len, float *dst)
 {
     size_t n = (size_t) len;
@@ -614,18 +614,18 @@ static inline void dotf_vec(float *src1, float *src2, int len, float *dst)
         i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va = VLOAD_FLOAT(src1 + l, i);
         V_ELT_FLOAT vb = VLOAD_FLOAT(src2 + l, i);
-        vacc = VFMACC_FLOAT(vacc, va, vb, i);
+        // the last vector can be partial: keep the other lanes of vacc
+        vacc = VFMACC_FLOAT_MASK(i, vacc, va, vb, i);
     }
 
 #if 0  // ordered sum
 	float tmp = 0.0f;
-    *dst = VREDSUMORD_FLOAT(tmp, vacc, i);
+    *dst = VREDSUMORD_FLOAT(tmp, vacc, svptrue_b32());
 #else
-    *dst = VREDSUM_FLOAT(vacc, i);
+    *dst = VREDSUM_FLOAT(vacc, svptrue_b32());
 #endif
 }
 
-#warning "TODO : result not good enough"
 static inline void dotcf_vec(complex32_t *src1, complex32_t *src2, int len, complex32_t *dst)
 {
     size_t n = (size_t) (len);
@@ -657,11 +657,12 @@ static inline void dotcf_vec(complex32_t *src1, complex32_t *src2, int len, comp
         V_ELT_FLOAT dstIm_vec = VFMACC_FLOAT(tmp2, src2Re_vec, src1Im_vec, i);
 
 #endif
-        vacc_Re = VADD_FLOAT(vacc_Re, dstRe_vec, i);
-        vacc_Im = VADD_FLOAT(vacc_Im, dstIm_vec, i);
+        // the last vector can be partial: keep the other lanes of vacc_Re/Im
+        vacc_Re = VADD_FLOAT_MASK(i, vacc_Re, dstRe_vec, i);
+        vacc_Im = VADD_FLOAT_MASK(i, vacc_Im, dstIm_vec, i);
     }
-    dst->re = VREDSUM_FLOAT(vacc_Re, i);
-    dst->im = VREDSUM_FLOAT(vacc_Im, i);
+    dst->re = VREDSUM_FLOAT(vacc_Re, svptrue_b32());
+    dst->im = VREDSUM_FLOAT(vacc_Im, svptrue_b32());
 }
 
 static inline void cplxtorealf_vec(complex32_t *src, float *dstRe, float *dstIm, int len)
@@ -1014,9 +1015,12 @@ static inline void minmaxf_vec(float *src, int len, float *min_value, float *max
         // set predicate
         i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT v1 = VLOAD_FLOAT(src + l, i);
-        minv = VMIN_FLOAT(v1, minv, i);
-        maxv = VMAX_FLOAT(v1, maxv, i);
+        // the last vector can be partial: keep the other lanes of minv/maxv
+        minv = VMIN_FLOAT_MASK(i, minv, v1, i);
+        maxv = VMAX_FLOAT_MASK(i, maxv, v1, i);
     }
+    // the lanes set by the first load
+    i = svwhilelt_b32_s32(0, n);
     *min_value = VREDMIN_FLOAT(minv, i);
     *max_value = VREDMAX_FLOAT(maxv, i);
 }
@@ -2450,10 +2454,11 @@ static inline void softmaxf_vec(float *src, float *dst, int len)
         i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va = VLOAD_FLOAT(src + l, i);
         va = exp_ps(va, Op5_vec, cephes_exp_p1_vec, i);
-        vacc = VADD_FLOAT(vacc, va, i);
+        // the last vector can be partial: keep the other lanes of vacc
+        vacc = VADD_FLOAT_MASK(i, vacc, va, i);
         VSTORE_FLOAT(dst + l, va, i);
     }
-    acc = VREDSUM_FLOAT(vacc, i);
+    acc = VREDSUM_FLOAT(vacc, svptrue_b32());
 
     for (size_t l = 0; l < n; l += numVals) {
         i = svwhilelt_b32_s32(l, n);
@@ -2473,18 +2478,16 @@ static inline void convert_32f64f_vec(float *src, double *dst, int len)
 
     for (size_t l = 0; l < n; l += numVals) {
         i = svwhilelt_b32_s32(l, n);
-        unsigned long active_f = svcntp_b32(svptrue_b32(), i);
-        unsigned long even_cnt = (active_f + 1u) / 2u;
-        unsigned long odd_cnt = active_f / 2u;
-        svbool_t pg64_even = svwhilelt_b64((size_t) 0, even_cnt);
-        svbool_t pg64_odd = svwhilelt_b64((size_t) 0, odd_cnt);
+        // after the zips, lo holds elements l to l + svcntd() - 1 and hi the next svcntd()
+        svbool_t pg64_lo = svwhilelt_b64(l, n);
+        svbool_t pg64_hi = svwhilelt_b64(l + svcntd(), n);
         V_ELT_FLOAT src_vec = VLOAD_FLOAT(src + l, i);
-        svfloat64_t even = svcvt_f64_f32_x(pg64_even, src_vec);
-        svfloat64_t odd = svcvtlt_f64_f32_x(pg64_odd, src_vec);
+        svfloat64_t even = svcvt_f64_f32_x(svptrue_b64(), src_vec);
+        svfloat64_t odd = svcvtlt_f64_f32_x(svptrue_b64(), src_vec);
         svfloat64_t lo = svzip1_f64(even, odd);
         svfloat64_t hi = svzip2_f64(even, odd);
-        svst1(pg64_even, &dst[l], lo);
-        svst1(pg64_odd, &dst[l + svcntd()], hi);
+        svst1(pg64_lo, &dst[l], lo);
+        svst1(pg64_hi, &dst[l + svcntd()], hi);
     }
 }
 
