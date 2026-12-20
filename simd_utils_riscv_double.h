@@ -973,8 +973,8 @@ static inline void asind_vec(double *src, double *dst, int len)
         V_ELT_INT64H sign;
         V_ELT_BOOL64H ainfem8, asup0p625, xsup1;
 
-        a = VINTERP_INTH_DOUBLEH(VAND1_INT64H(VINTERP_DOUBLEH_INTH(x), inv_sign_mask, i));
-        sign = VAND1_INT64H(VINTERP_DOUBLEH_INTH(x), sign_mask, i);
+        a = VINTERP_INTH_DOUBLEH(VAND1_INT64H(VINTERP_DOUBLEH_INTH(x), inv_sign_maskd, i));
+        sign = VAND1_INT64H(VINTERP_DOUBLEH_INTH(x), sign_maskd, i);
 
         ainfem8 = VLT1_DOUBLEH_BOOLH(a, 1.0e-8, i);
         asup0p625 = VGT1_DOUBLEH_BOOLH(a, 0.625, i);
