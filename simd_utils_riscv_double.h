@@ -360,25 +360,22 @@ static inline void sumd_vec(double *src, double *dst, int len)
 {
     size_t i;
     double *src_tmp = src;
-    double acc[32];
-
-    i = VSETVL64(len);
-    V_ELT_DOUBLE vacc = VLOAD1_DOUBLE(0.0, i);  // initialised at 0?
-
-    int len_ori = len;
+    size_t vec_size = VSETVL64(4096);
+    V_ELT_DOUBLE vacc = VLOAD1_DOUBLE(0.0, vec_size);
+    vfloat64m1_t acc = VLOAD1_DOUBLEHH(0.0, 1);
 
     for (; (i = VSETVL64(len)) > 0; len -= i) {
         V_ELT_DOUBLE va = VLOAD_DOUBLE(src_tmp, i);
-        vacc = VADD_DOUBLE(vacc, va, i);
+        // only full vectors go to vacc; a shorter one is reduced directly
+        if (i == vec_size)
+            vacc = VADD_DOUBLE(vacc, va, i);
+        else
+            acc = VREDSUM_DOUBLE(acc, va, acc, i);
         src_tmp += i;
     }
 
-    size_t vlen_ori = VSETVL64(len_ori);
-    VSTORE_DOUBLE(acc, vacc, len_ori);
-    for (int j = 1; j < vlen_ori; j++) {
-        acc[0] += acc[j];
-    }
-    *dst = acc[0];
+    acc = VREDSUM_DOUBLE(acc, vacc, acc, vec_size);
+    VSTORE_DOUBLEHH(dst, acc, 1);
 }
 
 static inline void meand_vec(double *src, double *dst, int len)
@@ -393,27 +390,17 @@ static inline void vectorSloped_vec(double *dst, int len, double offset, double 
     size_t i;
     double *dst_tmp = dst;
 
-    double coef_max[MAX_ELTS64];
+    int done = 0;  // number of elements already written
 
-    // to be improved!
-    for (int s = 0; s < MAX_ELTS64; s++) {
-        coef_max[s] = (double) (s) *slope;
-    }
-
-    i = VSETVL64(len);
-
-    V_ELT_DOUBLE coef = VLOAD_DOUBLE(coef_max, i);
-    V_ELT_DOUBLE slope_vec = VLOAD1_DOUBLE((double) (i) *slope, i);
-    V_ELT_DOUBLE curVal = VADD1_DOUBLE(coef, offset, i);
-
-    VSTORE_DOUBLE(dst_tmp, curVal, i);
-    dst_tmp += i;
-    len -= i;
+    // 0, slope, 2*slope, ...
+    size_t vec_size = VSETVL64(4096);
+    V_ELT_DOUBLE coef = VMUL1_DOUBLE(VCVT_UINT64_DOUBLE(VID_UINT64(vec_size), vec_size), slope, vec_size);
 
     for (; (i = VSETVL64(len)) > 0; len -= i) {
-        curVal = VADD_DOUBLE(curVal, slope_vec, i);
+        V_ELT_DOUBLE curVal = VADD1_DOUBLE(coef, (double) done * slope + offset, i);
         VSTORE_DOUBLE(dst_tmp, curVal, i);
         dst_tmp += i;
+        done += i;
     }
 }
 

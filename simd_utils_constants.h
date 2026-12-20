@@ -503,6 +503,10 @@ static inline vint32m4_t VSUB1_INT_MASK(vbool8_t mask, vint32m4_t op1, int32_t o
 #define VSTORE_UINT vse32_v_u32m4
 #define V_ELT_UINT vuint32m4_t
 #define VCVT_FLOAT_UINT vfcvt_xu_f_v_u32m4
+#define VCVT_UINT_FLOAT vfcvt_f_xu_v_f32m4
+#define VID_UINT vid_v_u32m4              // 0, 1, 2, ...
+#define VRSUB1_UINT vrsub_vx_u32m4        // v2 = x - v1
+#define VINTERP_UINT_INT vreinterpret_v_u32m4_i32m4
 
 //// SHORT
 #define V_ELT_SHORT vint16m4_t
@@ -703,6 +707,10 @@ static inline vint32m2_t VSUB1_INTH_MASK(vbool16_t mask, vint32m2_t op1, int32_t
 #define VFMA_DOUBLE vfmacc_vv_f64m4  // d = a + b*c
 #define VFMA1_DOUBLE vfmacc_vf_f64m4
 #define VFMSUB_DOUBLE vfmsub_vv_f64m4  // d = a*b - c
+#define VID_UINT64 vid_v_u64m4  // 0, 1, 2, ...
+#define VCVT_UINT64_DOUBLE vfcvt_f_xu_v_f64m4
+#define VLOAD1_DOUBLEHH vfmv_v_f_f64m1
+#define VSTORE_DOUBLEHH vse64_v_f64m1
 #define VREDSUM_DOUBLE vfredosum_vs_f64m4_f64m1
 #define VREDMAX_DOUBLE vfredmax_vs_f64m4_f64m1
 #define VREDMIN_DOUBLE vfredmin_vs_f64m4_f64m1
@@ -960,6 +968,10 @@ vint32m4_t vector, vint32m1_t scalar, size_t vl){
 #define VSTORE_UINT __riscv_vse32_v_u32m4
 #define V_ELT_UINT vuint32m4_t
 #define VCVT_FLOAT_UINT __riscv_vfcvt_xu_f_v_u32m4
+#define VCVT_UINT_FLOAT __riscv_vfcvt_f_xu_v_f32m4
+#define VID_UINT __riscv_vid_v_u32m4              // 0, 1, 2, ...
+#define VRSUB1_UINT __riscv_vrsub_vx_u32m4        // v2 = x - v1
+#define VINTERP_UINT_INT __riscv_vreinterpret_v_u32m4_i32m4
 
 //// SHORT
 #define V_ELT_SHORT vint16m4_t
@@ -1193,6 +1205,10 @@ static inline vuint8m1_t VCVT_USHORTH_UBYTEHH(vuint16m2_t op1, size_t shift, siz
 #define VFMA_DOUBLE __riscv_vfmacc_vv_f64m4  // d = a + b*c
 #define VFMA1_DOUBLE __riscv_vfmacc_vf_f64m4
 #define VFMSUB_DOUBLE __riscv_vfmsub_vv_f64m4  // d = a*b - c
+#define VID_UINT64 __riscv_vid_v_u64m4  // 0, 1, 2, ...
+#define VCVT_UINT64_DOUBLE __riscv_vfcvt_f_xu_v_f64m4
+#define VLOAD1_DOUBLEHH __riscv_vfmv_v_f_f64m1
+#define VSTORE_DOUBLEHH __riscv_vse64_v_f64m1
 #define VREDSUM_DOUBLE __riscv_vfredosum_vs_f64m4_f64m1_tu
 #define VREDMAX_DOUBLE __riscv_vfredmax_vs_f64m4_f64m1_tu
 #define VREDMIN_DOUBLE __riscv_vfredmin_vs_f64m4_f64m1_tu
