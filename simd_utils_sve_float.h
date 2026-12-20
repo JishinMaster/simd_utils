@@ -25,7 +25,7 @@ void addf_vec(float *a, float *b, float *c, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(a + l, i);
@@ -44,7 +44,7 @@ static inline void addcf_vec(float *src, float value, float *dst, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(src + l, i);
@@ -62,7 +62,7 @@ static inline void mulf_vec(float *a, float *b, float *c, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(a + l, i);
@@ -81,7 +81,7 @@ static inline void divf_vec(float *a, float *b, float *c, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(a + l, i);
@@ -100,7 +100,7 @@ static inline void subf_vec(float *a, float *b, float *c, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         va = VLOAD_FLOAT(a + l, i);
@@ -118,7 +118,7 @@ static inline void subcrevf_vec(float *src, float value, float *dst, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va;
@@ -135,7 +135,7 @@ static inline void muladdf_vec(float *a, float *b, float *c, float *dst, int len
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va, vb, vc;
@@ -155,7 +155,7 @@ static inline void mulcaddf_vec(float *a, float b, float *c, float *dst, int len
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va, vc;
@@ -174,7 +174,7 @@ static inline void mulcaddcf_vec(float *a, float b, float c, float *dst, int len
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va, vc;
@@ -193,7 +193,7 @@ static inline void muladdcf_vec(float *a, float *b, float c, float *dst, int len
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va, vb, vc;
@@ -213,7 +213,7 @@ static inline void mulcf_vec(float *src, float value, float *dst, int len)
     V_ELT_FLOAT dummy;
     uint64_t numVals = svlen_f32(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL32 i = svwhilelt_b32_s32(l, n);
         V_ELT_FLOAT va;

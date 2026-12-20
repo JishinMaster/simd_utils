@@ -110,7 +110,7 @@ void addd_vec(double *a, double *b, double *c, int len)
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         va = VLOAD_DOUBLE(a + l, i);
@@ -129,7 +129,7 @@ static inline void addcd_vec(double *src, double value, double *dst, int len)
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         va = VLOAD_DOUBLE(src + l, i);
@@ -147,7 +147,7 @@ static inline void muld_vec(double *a, double *b, double *c, int len)
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         va = VLOAD_DOUBLE(a + l, i);
@@ -166,7 +166,7 @@ static inline void divd_vec(double *a, double *b, double *c, int len)
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         va = VLOAD_DOUBLE(a + l, i);
@@ -185,7 +185,7 @@ static inline void subd_vec(double *a, double *b, double *c, int len)
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         va = VLOAD_DOUBLE(a + l, i);
@@ -203,7 +203,7 @@ static inline void subcrevd_vec(double *src, double value, double *dst, int len)
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         V_ELT_DOUBLE va;
@@ -220,7 +220,7 @@ static inline void muladdd_vec(double *a, double *b, double *c, double *dst, int
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         V_ELT_DOUBLE va, vb, vc;
@@ -240,7 +240,7 @@ static inline void mulcaddd_vec(double *a, double b, double *c, double *dst, int
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         V_ELT_DOUBLE va, vc;
@@ -259,7 +259,7 @@ static inline void mulcaddcd_vec(double *a, double b, double c, double *dst, int
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         V_ELT_DOUBLE va, vc;
@@ -278,7 +278,7 @@ static inline void muladdcd_vec(double *a, double *b, double c, double *dst, int
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         V_ELT_DOUBLE va, vb, vc;
@@ -298,7 +298,7 @@ static inline void mulcd_vec(double *src, double value, double *dst, int len)
     V_ELT_DOUBLE dummy;
     uint64_t numVals = svlen_f64(dummy);
 
-    for (size_t l = n; l < n; l += numVals) {
+    for (size_t l = 0; l < n; l += numVals) {
         // set predicate
         V_ELT_BOOL64 i = svwhilelt_b64_s64(l, n);
         V_ELT_DOUBLE va;
