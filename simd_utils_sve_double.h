@@ -376,13 +376,14 @@ static inline void sumd_vec(double *src, double *dst, int len)
         // set predicate
         i = svwhilelt_b64_s64(l, n);
         V_ELT_DOUBLE va = VLOAD_DOUBLE(src + l, i);
-        vacc = VADD_DOUBLE(vacc, va, i);
+        // the last vector can be partial: keep the other lanes of vacc
+        vacc = VADD_DOUBLE_MASK(i, vacc, va, i);
     }
 #if 0  // ordered sum
 	double tmp = 0.0;
-    *dst = VREDSUMORD_DOUBLE(tmp, vacc, i);
+    *dst = VREDSUMORD_DOUBLE(tmp, vacc, svptrue_b64());
 #else
-    *dst = VREDSUM_DOUBLE(vacc, i);
+    *dst = VREDSUM_DOUBLE(vacc, svptrue_b64());
 #endif
 }
 
