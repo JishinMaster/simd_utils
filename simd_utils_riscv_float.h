@@ -3112,6 +3112,7 @@ static inline void softmaxf_vec(float *src, float *dst, int len)
     V_ELT_FLOATH cephes_exp_p5_vec = VLOAD1_FLOATH(c_cephes_exp_p5, i);
     V_ELT_FLOATH Op5_vec = VLOAD1_FLOATH(0.5f, i);
 
+    size_t vlmax = i;
     V_ELT_FLOATH vacc = VLOAD1_FLOATH(0.0f, i);
     vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, i);
     float acc_scalar = 0.0f;
@@ -3123,13 +3124,12 @@ static inline void softmaxf_vec(float *src, float *dst, int len)
         va = exp_ps(va, Op5_vec, cephes_exp_p1_vec,
                     cephes_exp_p2_vec, cephes_exp_p3_vec,
                     cephes_exp_p4_vec, cephes_exp_p5_vec, i);
-        vacc = VADD_FLOATH(vacc, va, i);
+        vacc = __riscv_vfadd_vv_f32m2_tu(vacc, vacc, va, i);
         VSTORE_FLOATH(dst_tmp, va, i);
         src_tmp += i;
         dst_tmp += i;
-        i_last = i;
     }
-    acc = VREDSUM_FLOATH(acc, vacc, acc, i_last);
+    acc = VREDSUM_FLOATH(acc, vacc, acc, vlmax);
     VSTORE_FLOATHH(&acc_scalar, acc, 1);
 
     len = len_ori;
