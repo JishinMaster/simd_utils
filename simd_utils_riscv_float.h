@@ -793,12 +793,12 @@ static inline void dotcf_vec(complex32_t *src1, complex32_t *src2, int len, comp
     int cplx_len = 2 * len;
 
     i = VSETVL32(cplx_len);
+    size_t vlmax = i;
     V_ELT_FLOATH vacc_Re = VLOAD1_FLOATH(0.0f, i);
     V_ELT_FLOATH vacc_Im = VLOAD1_FLOATH(0.0f, i);
 
     vfloat32m1_t acc_Re = vfmv_v_f_f32m1(0.0f, i);
     vfloat32m1_t acc_Im = vfmv_v_f_f32m1(0.0f, i);
-    size_t i_last;
 
     int vec_size = VSETVL32(4096);
     int nb_elts = 0;
@@ -814,16 +814,15 @@ static inline void dotcf_vec(complex32_t *src1, complex32_t *src2, int len, comp
         V_ELT_FLOATH dstRe_vec = VFMSUB_FLOATH(src1Re_vec, src2Re_vec, tmp1, i);
         V_ELT_FLOATH tmp2 = VMUL_FLOATH(src1Re_vec, src2Im_vec, i);
         V_ELT_FLOATH dstIm_vec = VFMACC_FLOATH(tmp2, src2Re_vec, src1Im_vec, i);
-        vacc_Re = VADD_FLOATH(vacc_Re, dstRe_vec, i);
-        vacc_Im = VADD_FLOATH(vacc_Im, dstIm_vec, i);
+        vacc_Re = __riscv_vfadd_vv_f32m2_tu(vacc_Re, vacc_Re, dstRe_vec, i);
+        vacc_Im = __riscv_vfadd_vv_f32m2_tu(vacc_Im, vacc_Im, dstIm_vec, i);
         src1_tmp += i;
         src2_tmp += i;
-        i_last = i;
-        nb_elts += vec_size;
+        nb_elts += (int) i;
     }
 
-    acc_Re = VREDSUM_FLOATH(acc_Re, vacc_Re, acc_Re, i_last);
-    acc_Im = VREDSUM_FLOATH(acc_Im, vacc_Im, acc_Im, i_last);
+    acc_Re = VREDSUM_FLOATH(acc_Re, vacc_Re, acc_Re, vlmax);
+    acc_Im = VREDSUM_FLOATH(acc_Im, vacc_Im, acc_Im, vlmax);
     VSTORE_FLOATHH(&(dst->re), acc_Re, 1);
     VSTORE_FLOATHH(&(dst->im), acc_Im, 1);
 
