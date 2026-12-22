@@ -704,7 +704,11 @@ static inline V_ELT_DOUBLEH atand_pd(V_ELT_DOUBLEH xx,
     tmp = MOREBITS_vec;
     tmp = VFMADD1_DOUBLEH(MOREBITS_vec, 0.5, z, i);
     z = VMERGE_DOUBLEH(flageq2, z, tmp, i);
+#if defined(__riscv_v_intrinsic) && __riscv_v_intrinsic >= 11000
+    z = __riscv_vfadd_vf_f64m2_mu(flageq1, z, z, MOREBITSd, i);
+#else
     z = VADD1_DOUBLEH_MASK(flageq1, z, MOREBITSd, i);
+#endif
     y = VADD_DOUBLEH(y, z, i);
     V_ELT_BOOL64H xeq0 = VEQ1_DOUBLEH_BOOLH(x, 0.0, i);
     y = VINTERP_INTH_DOUBLEH(VXOR_INT64H(VINTERP_DOUBLEH_INTH(y), sign, i));
