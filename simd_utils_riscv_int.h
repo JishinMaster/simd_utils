@@ -300,10 +300,12 @@ static inline void threshold_ltval_gtval_s_vec(int32_t *src, int32_t *dst, int l
 
 static inline void flips_vec(int32_t *src, int32_t *dst, int len)
 {
+    if (len <= 0)
+        return;
+
     size_t i;
-    i = VSETVL32(len);
-    int vec_size = VSETVL32(4096);
-    int32_t *src_tmp = src + len - i;
+    size_t rem = (size_t)len;
+    size_t vec_size = VSETVL32(4096);
     int32_t *dst_tmp = dst;
 
 #if MAX_ELTS32 == 32
@@ -317,22 +319,18 @@ static inline void flips_vec(int32_t *src, int32_t *dst, int len)
         index[l] = MAX_ELTS32 - l - 1;
 #endif
 
-    V_ELT_UINT index_vec = VLOAD_UINT(index + MAX_ELTS32 - vec_size, i);
+    V_ELT_UINT full_index_vec = VLOAD_UINT(index + MAX_ELTS32 - vec_size, vec_size);
     V_ELT_INT a, b;
-    for (; (i = VSETVL32(len)) >= vec_size; len -= i) {
+    for (; rem > 0; rem -= i) {
+        i = VSETVL32(rem);
+        int32_t *src_tmp = src + rem - i;
+        V_ELT_UINT index_vec = (i == vec_size)
+                                   ? full_index_vec
+                                   : VLOAD_UINT(index + MAX_ELTS32 - i, i);
         a = VLOAD_INT(src_tmp, i);
         b = VGATHER_INT(a, index_vec, i);
         VSTORE_INT(dst_tmp, b, i);
-        src_tmp -= i;
         dst_tmp += i;
-    }
-
-    if (i) {
-        src_tmp = src;
-        index_vec = VLOAD_UINT(index + MAX_ELTS32 - i, i);
-        a = VLOAD_INT(src_tmp, i);
-        b = VGATHER_INT(a, index_vec, i);
-        VSTORE_INT(dst_tmp, b, i);
     }
 }
 
