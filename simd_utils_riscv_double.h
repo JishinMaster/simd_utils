@@ -710,7 +710,7 @@ static inline V_ELT_DOUBLEH atand_pd(V_ELT_DOUBLEH xx,
     z = VADD1_DOUBLEH_MASK(flageq1, z, MOREBITSd, i);
 #endif
     y = VADD_DOUBLEH(y, z, i);
-    V_ELT_BOOL64H xeq0 = VEQ1_DOUBLEH_BOOLH(x, 0.0, i);
+    V_ELT_BOOL64H xeq0 = VEQ1_DOUBLEH_BOOLH(xx, 0.0, i);
     y = VINTERP_INTH_DOUBLEH(VXOR_INT64H(VINTERP_DOUBLEH_INTH(y), sign, i));
     y = VMERGE_DOUBLEH(xeq0, y, xx, i);
     return y;
