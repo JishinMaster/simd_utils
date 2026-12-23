@@ -2627,7 +2627,7 @@ static inline void flipf_vec(float *src, float *dst, int len)
 
     size_t i;
     size_t rem = (size_t)len;
-    size_t vec_size = VSETVL32(4096);
+    size_t vec_size = VSETVL32(MAX_ELTS32);
     float *dst_tmp = dst;
 
 #if MAX_ELTS32 == 32
@@ -2644,7 +2644,7 @@ static inline void flipf_vec(float *src, float *dst, int len)
     V_ELT_UINT full_index_vec = VLOAD_UINT(index + MAX_ELTS32 - vec_size, vec_size);
     V_ELT_FLOAT a, b;
     for (; rem > 0; rem -= i) {
-        i = VSETVL32(rem);
+        i = rem < vec_size ? rem : vec_size;
         float *src_tmp = src + rem - i;
         V_ELT_UINT index_vec = (i == vec_size)
                                    ? full_index_vec
