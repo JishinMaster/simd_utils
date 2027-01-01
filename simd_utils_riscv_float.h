@@ -2622,10 +2622,12 @@ static inline void truncf_vec(float *src, float *dst, int len)
 #if 1  // should be a better version
 static inline void flipf_vec(float *src, float *dst, int len)
 {
+    if (len <= 0)
+        return;
+
     size_t i;
-    i = VSETVL32(len);
-    int vec_size = VSETVL32(4096);
-    float *src_tmp = src + len - i;
+    size_t rem = (size_t)len;
+    size_t vec_size = VSETVL32(MAX_ELTS32);
     float *dst_tmp = dst;
 
 #if MAX_ELTS32 == 32
@@ -2639,22 +2641,18 @@ static inline void flipf_vec(float *src, float *dst, int len)
         index[l] = MAX_ELTS32 - l - 1;
 #endif
 
-    V_ELT_UINT index_vec = VLOAD_UINT(index + MAX_ELTS32 - vec_size, i);
+    V_ELT_UINT full_index_vec = VLOAD_UINT(index + MAX_ELTS32 - vec_size, vec_size);
     V_ELT_FLOAT a, b;
-    for (; (i = VSETVL32(len)) >= vec_size; len -= i) {
+    for (; rem > 0; rem -= i) {
+        i = rem < vec_size ? rem : vec_size;
+        float *src_tmp = src + rem - i;
+        V_ELT_UINT index_vec = (i == vec_size)
+                                   ? full_index_vec
+                                   : VLOAD_UINT(index + MAX_ELTS32 - i, i);
         a = VLOAD_FLOAT(src_tmp, i);
         b = VGATHER_FLOAT(a, index_vec, i);
         VSTORE_FLOAT(dst_tmp, b, i);
-        src_tmp -= i;
         dst_tmp += i;
-    }
-
-    if (i) {
-        src_tmp = src;
-        index_vec = VLOAD_UINT(index + MAX_ELTS32 - i, i);
-        a = VLOAD_FLOAT(src_tmp, i);
-        b = VGATHER_FLOAT(a, index_vec, i);
-        VSTORE_FLOAT(dst_tmp, b, i);
     }
 }
 #else
