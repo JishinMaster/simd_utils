@@ -1285,6 +1285,7 @@ static inline void minmaxf_vec(float *src, int len, float *min_value, float *max
     float *src_tmp = src;
 
     i = VSETVL32(len);
+    size_t vlmax = i;
 
     vfloat32m1_t min0 = VLOAD_FLOATHH(src_tmp, 1);  // or vfmv_v_f_f32m1
     vfloat32m1_t max0 = min0;
@@ -1294,13 +1295,12 @@ static inline void minmaxf_vec(float *src, int len, float *min_value, float *max
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
         v1 = VLOAD_FLOAT(src_tmp, i);
-        minv = VMIN_FLOAT(v1, minv, i);
-        maxv = VMAX_FLOAT(v1, maxv, i);
+        minv = __riscv_vfmin_vv_f32m4_tu(minv, v1, minv, i);
+        maxv = __riscv_vfmax_vv_f32m4_tu(maxv, v1, maxv, i);
         src_tmp += i;
-        i_last = i;
     }
-    min0 = VREDMIN_FLOAT(min0, minv, min0, i_last);
-    max0 = VREDMAX_FLOAT(max0, maxv, max0, i_last);
+    min0 = VREDMIN_FLOAT(min0, minv, min0, vlmax);
+    max0 = VREDMAX_FLOAT(max0, maxv, max0, vlmax);
     VSTORE_FLOATHH(min_value, min0, 1);
     VSTORE_FLOATHH(max_value, max0, 1);
 }
