@@ -54,6 +54,7 @@
 #define VADD1_INT_MASK(a, b, c, d) svadd_n_s32_m((a), (b), (c))
 #define VSUB1_INT_MASK(a, b, c, d) svsub_n_s32_m((a), (b), (c))
 #define VADD_FLOAT(a, b, c) svadd_f32_z((c), (a), (b))
+#define VADD_FLOAT_MASK(a, b, c, d) svadd_f32_m((a), (b), (c))  // keeps op1 in inactive lanes
 #define VSUB_FLOAT(a, b, c) svsub_f32_z((c), (a), (b))
 #define VSUB1_FLOAT(a, b, c) svsub_n_f32_z((c), (a), (b))
 #define VSUB1_INT(a, b, c) svsub_n_s32_z((c), (a), (b))
@@ -81,6 +82,7 @@
 #define VFMASQ1_FLOAT(a, b, c, d) svmad_n_f32_x((d), (a), (b), (c))
 #define VFMACC1_FLOAT(a, b, c, d) svmla_n_f32_z((d), (a), (c), (b))  // op1[i] + op2[i] * op3
 #define VFMACC_FLOAT(a, b, c, d) svmla_f32_z((d), (a), (c), (b))     // op1[i] + op2[i] * op3[i]
+#define VFMACC_FLOAT_MASK(a, b, c, d, e) svmla_f32_m((a), (b), (d), (c))  // keeps op1 in inactive lanes
 #define VFMADD1_FLOAT(a, b, c, d) svmla_n_f32_z((d), (c), (a), (b))  //  op1[i] + op2[i] * op3
 
 // SVE2 computes a - b*c where riscv does b*c - a!
@@ -117,6 +119,8 @@
 #define VSQRT_FLOAT(a, b) svsqrt_f32_z((b), (a))
 #define VMAX_FLOAT(a, b, c) svmax_f32_z((c), (a), (b))
 #define VMIN_FLOAT(a, b, c) svmin_f32_z((c), (a), (b))
+#define VMAX_FLOAT_MASK(a, b, c, d) svmax_f32_m((a), (b), (c))
+#define VMIN_FLOAT_MASK(a, b, c, d) svmin_f32_m((a), (b), (c))
 #define VMAX1_FLOAT(a, b, c) svmax_n_f32_z((c), (a), (b))
 #define VMIN1_FLOAT(a, b, c) svmin_n_f32_z((c), (a), (b))
 #define VREDMAX_FLOAT(a, b) svmaxv_f32((b), (a))
@@ -185,6 +189,7 @@ static inline V_ELT_FLOAT VMULCONJA_CFLOAT(V_ELT_FLOAT dst, V_ELT_FLOAT a, V_ELT
 #define VDIV_DOUBLE(a, b, c) svdiv_f64_z((c), (a), (b))
 #define VADD1_DOUBLE(a, b, c) svadd_n_f64_z((c), (a), (b))
 #define VADD1_DOUBLE_MASK(a, b, c, d) svadd_n_f64_m((a), (b), (c))
+#define VADD_DOUBLE_MASK(a, b, c, d) svadd_f64_m((a), (b), (c))
 #define VADD1_INT64(a, b, c) svadd_n_s64_z((c), (a), (b))
 #define VADD1_INT64_MASK(a, b, c, d) svadd_n_s64_m((a), (b), (c))
 #define VSUB1_INT64_MASK(a, b, c, d) svsub_n_s64_m((a), (b), (c))
