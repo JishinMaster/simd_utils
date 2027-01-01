@@ -721,20 +721,19 @@ static inline void sumf_vec(float *src, float *dst, int len)
     size_t i;
     float *src_tmp = src;
     i = VSETVL32(len);
+    size_t vlmax = i;
     V_ELT_FLOAT vacc = VLOAD1_FLOAT(0.0f, i);
 
 #if 1
     vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, i);
-    size_t i_last;
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
         V_ELT_FLOAT va = VLOAD_FLOAT(src_tmp, i);
-        vacc = VADD_FLOAT(vacc, va, i);
+        vacc = __riscv_vfadd_vv_f32m4_tu(vacc, vacc, va, i);
         src_tmp += i;
-        i_last = i;
     }
 
-    acc = VREDSUM_FLOAT(acc, vacc, acc, i_last);
+    acc = VREDSUM_FLOAT(acc, vacc, acc, vlmax);
     VSTORE_FLOATHH(dst, acc, 1);
 #else
     float acc[MAX_ELTS32];
@@ -767,21 +766,20 @@ static inline void dotf_vec(float *src1, float *src2, int len, float *dst)
     float *src_tmp1 = src1;
     float *src_tmp2 = src2;
     i = VSETVL32(len);
+    size_t vlmax = i;
     V_ELT_FLOAT vacc = VLOAD1_FLOAT(0.0f, i);
 
     vfloat32m1_t acc = vfmv_v_f_f32m1(0.0f, i);
-    size_t i_last;
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
         V_ELT_FLOAT va = VLOAD_FLOAT(src_tmp1, i);
         V_ELT_FLOAT vb = VLOAD_FLOAT(src_tmp2, i);
-        vacc = VFMACC_FLOAT(vacc, va, vb, i);
+        vacc = __riscv_vfmacc_vv_f32m4_tu(vacc, va, vb, i);
         src_tmp1 += i;
         src_tmp2 += i;
-        i_last = i;
     }
 
-    acc = VREDSUM_FLOAT(acc, vacc, acc, i_last);
+    acc = VREDSUM_FLOAT(acc, vacc, acc, vlmax);
     VSTORE_FLOATHH(dst, acc, 1);
 }
 
