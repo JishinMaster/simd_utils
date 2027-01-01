@@ -497,7 +497,7 @@ static inline vint32m4_t VSUB1_INT_MASK(vbool8_t mask, vint32m4_t op1, int32_t o
 #define VMERGE1_INT vmerge_vxm_i32m4
 #define VMERGE_INT vmerge_vvm_i32m4
 #define VNEG_INT vneg_v_i32m4
-#define VREDSUM_INT vredosum_vs_i32m4_i32m1
+#define VREDSUM_INT vredsum_vs_i32m4_i32m1
 #define VREDMAX_INT vredmax_vs_i32m4_i32m1
 #define VREDMIN_INT vredmin_vs_i32m4_i32m1
 #define VGATHER_INT vrgather_vv_i32m4
@@ -959,7 +959,7 @@ static inline vint32m4_t VMERGE1_INT(vbool8_t mask, vint32m4_t op1, int32_t op2,
     return __riscv_vmerge_vxm_i32m4(op1, op2, mask, vl);
 }
 #define VNEG_INT __riscv_vneg_v_i32m4
-#define VREDSUM_INT vredsum_vs_i32m4_i32m1_tu
+#define VREDSUM_INT __riscv_vredsum_vs_i32m4_i32m1_tu
 /*static inline vint32m1_t VREDSUM_INT(vint32m1_t dest,
 vint32m4_t vector, vint32m1_t scalar, size_t vl){
     return  __riscv_vredsum_vs_i32m4_i32m1(vector, scalar, vl);
