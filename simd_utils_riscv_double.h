@@ -502,7 +502,7 @@ static inline void sincos_pd(V_ELT_DOUBLEH x,
 
     // if (j&1))
     jandone = VNE1_INTH_BOOL64H(VAND1_INT64H(j, 1, i), 0, i);
-    j = VADD1_INT64H_MASK(jandone, j, 1, i);
+    j = __riscv_vadd_vx_i64m2_mu(jandone, j, j, 1, i);
     y = VCVT_INTH_DOUBLEH(j, i);
 
     // j&=7
@@ -512,7 +512,7 @@ static inline void sincos_pd(V_ELT_DOUBLEH x,
     jsup3 = VGT1_INTH_BOOL64H(j, 3, i);
     sign_sin = VXOR_BOOL64H(sign_sin, jsup3, i);
     sign_cos = VXOR_BOOL64H(sign_cos, jsup3, i);
-    j = VSUB1_INT64H_MASK(jsup3, j, 4, i);
+    j = __riscv_vsub_vx_i64m2_mu(jsup3, j, j, 4, i);
 
     // if (j > 1)
     jsup1 = VGT1_INTH_BOOL64H(j, 1, i);
@@ -558,8 +558,8 @@ static inline void sincos_pd(V_ELT_DOUBLEH x,
     V_ELT_DOUBLEH y_sin = VMERGE_DOUBLEH(j1or2, y2, y, i);
     V_ELT_DOUBLEH y_cos = VMERGE_DOUBLEH(j1or2, y, y2, i);
 
-    y_sin = VMUL1_DOUBLEH_MASK(sign_sin, y_sin, -1.0, i);
-    y_cos = VMUL1_DOUBLEH_MASK(sign_cos, y_cos, -1.0, i);
+    y_sin = __riscv_vfmul_vf_f64m2_mu(sign_sin, y_sin, y_sin, -1.0, i);
+    y_cos = __riscv_vfmul_vf_f64m2_mu(sign_cos, y_cos, y_cos, -1.0, i);
     *sin_tmp = y_sin;
     *cos_tmp = y_cos;
 }

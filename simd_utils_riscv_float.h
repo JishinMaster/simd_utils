@@ -579,8 +579,8 @@ void sincosf_ps(V_ELT_FLOATH x,
     V_ELT_FLOATH y_sin = VMERGE_FLOATH(j1or2, y2, y, i);
     V_ELT_FLOATH y_cos = VMERGE_FLOATH(j1or2, y, y2, i);
 
-    y_sin = VMUL1_FLOATH_MASK(sign_sin, y_sin, -1.0f, i);
-    y_cos = VMUL1_FLOATH_MASK(sign_cos, y_cos, -1.0f, i);
+    y_sin = __riscv_vfmul_vf_f32m2_mu(sign_sin, y_sin, y_sin, -1.0f, i);
+    y_cos = __riscv_vfmul_vf_f32m2_mu(sign_cos, y_cos, y_cos, -1.0f, i);
     *sin_tmp = y_sin;
     *cos_tmp = y_cos;
 #endif
@@ -682,8 +682,8 @@ static inline void tanf_vec(float *src, float *dst, int len)
         y = VCVT_INTH_FLOATH(j, i);
 
         jandone = VGT1_INTH_BOOLH(VAND1_INTH(j, 1, i), 0, i);
-        y = VADD1_FLOATH_MASK(jandone, y, 1.0f, i);
-        j = VADD1_INTH_MASK(jandone, j, 1, i);
+        y = __riscv_vfadd_vf_f32m2_mu(jandone, y, y, 1.0f, i);
+        j = __riscv_vadd_vx_i32m2_mu(jandone, j, j, 1, i);
         z = x;
         z = VFMACC1_FLOATH(z, minus_cephes_DP1, y, i);
         z = VFMACC1_FLOATH(z, minus_cephes_DP2, y, i);
