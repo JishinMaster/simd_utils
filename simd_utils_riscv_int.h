@@ -116,27 +116,17 @@ static inline void vectorSlopes_vec(int32_t *dst, int len, int32_t offset, int32
     size_t i;
     int32_t *dst_tmp = dst;
 
-    int32_t coef_max[MAX_ELTS32];
+    int done = 0;  // number of elements already written
 
-    // to be improved!
-    for (int s = 0; s < MAX_ELTS32; s++) {
-        coef_max[s] = (int32_t) (s) *slope;
-    }
-
-    i = VSETVL32(len);
-
-    V_ELT_INT coef = VLOAD_INT(coef_max, i);
-    V_ELT_INT slope_vec = VLOAD1_INT((int32_t) (i) *slope, i);
-    V_ELT_INT curVal = VADD1_INT(coef, offset, i);
-
-    VSTORE_INT(dst_tmp, curVal, i);
-    dst_tmp += i;
-    len -= i;
+    // 0, slope, 2*slope, ...
+    size_t vec_size = VSETVL32(4096);
+    V_ELT_INT coef = VMUL1_INT(VINTERP_UINT_INT(VID_UINT(vec_size)), slope, vec_size);
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
-        curVal = VADD_INT(curVal, slope_vec, i);
+        V_ELT_INT curVal = VADD1_INT(coef, (int32_t) done * slope + offset, i);
         VSTORE_INT(dst_tmp, curVal, i);
         dst_tmp += i;
+        done += i;
     }
 }
 
@@ -344,8 +334,7 @@ static inline void sum16s32s_vec(int16_t *src, int len, int32_t *dst, int scale_
     int16_t scale = 1 << scale_factor;
     *dst = 0;
 
-    i = VSETVL16(len);
-    vint32m1_t tmp = VLOAD1_INTHH(0, i);
+    vint32m1_t tmp = VLOAD1_INTHH(0, 1);
 
     for (; (i = VSETVL16(len)) > 0; len -= i) {
         V_ELT_SHORT va = VLOAD_SHORT(src_tmp, i);

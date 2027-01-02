@@ -1168,17 +1168,16 @@ static inline void powerspectf_interleaved_vec(complex32_t *src, float *dst, int
     float *dst_tmp = dst;
 
 #if 1
-    int cplx_len = 2 * len;
-
-    for (; (i = VSETVL32(cplx_len)) > 0; cplx_len -= i) {
+    // i counts complex elements: 2*i floats are read and i floats are written
+    for (; (i = VSETVL32H(len)) > 0; len -= i) {
         V_ELT_FLOATH dstRe_vec;
         V_ELT_FLOATH dstIm_vec;
         VLOAD_FLOATH2(&dstRe_vec, &dstIm_vec, src_tmp, i);
         V_ELT_FLOATH re2 = VMUL_FLOATH(dstRe_vec, dstRe_vec, i);
         V_ELT_FLOATH tmp = VFMACC_FLOATH(re2, dstIm_vec, dstIm_vec, i);
         VSTORE_FLOATH(dst_tmp, tmp, i);
-        src_tmp += i;
-        dst_tmp += i / 2;
+        src_tmp += 2 * i;
+        dst_tmp += i;
     }
 #else
 
@@ -1206,9 +1205,8 @@ static inline void magnitudef_interleaved_vec(complex32_t *src, float *dst, int 
     float *dst_tmp = dst;
 
 #if 1
-    int cplx_len = 2 * len;
-
-    for (; (i = VSETVL32(cplx_len)) > 0; cplx_len -= i) {
+    // i counts complex elements: 2*i floats are read and i floats are written
+    for (; (i = VSETVL32H(len)) > 0; len -= i) {
         V_ELT_FLOATH dstRe_vec;
         V_ELT_FLOATH dstIm_vec;
         VLOAD_FLOATH2(&dstRe_vec, &dstIm_vec, src_tmp, i);
@@ -1216,8 +1214,8 @@ static inline void magnitudef_interleaved_vec(complex32_t *src, float *dst, int 
         V_ELT_FLOATH tmp = VFMACC_FLOATH(re2, dstIm_vec, dstIm_vec, i);
         tmp = VSQRT_FLOATH(tmp, i);
         VSTORE_FLOATH(dst_tmp, tmp, i);
-        src_tmp += i;
-        dst_tmp += i / 2;
+        src_tmp += 2 * i;
+        dst_tmp += i;
     }
 #else
     for (; (i = VSETVL32(len)) > 0; len -= i) {
@@ -2439,27 +2437,17 @@ static inline void vectorSlopef_vec(float *dst, int len, float offset, float slo
     size_t i;
     float *dst_tmp = dst;
 
-    float __attribute__((aligned(64))) coef_max[MAX_ELTS32];
+    int done = 0;  // number of elements already written
 
-    // to be improved!
-    for (int s = 0; s < MAX_ELTS32; s++) {
-        coef_max[s] = (float) (s) *slope;
-    }
-
-    i = VSETVL32(len);
-
-    V_ELT_FLOAT coef = VLOAD_FLOAT(coef_max, i);
-    V_ELT_FLOAT slope_vec = VLOAD1_FLOAT((float) (i) *slope, i);
-    V_ELT_FLOAT curVal = VADD1_FLOAT(coef, offset, i);
-
-    VSTORE_FLOAT(dst_tmp, curVal, i);
-    dst_tmp += i;
-    len -= i;
+    // 0, slope, 2*slope, ...
+    size_t vec_size = VSETVL32(4096);
+    V_ELT_FLOAT coef = VMUL1_FLOAT(VCVT_UINT_FLOAT(VID_UINT(vec_size), vec_size), slope, vec_size);
 
     for (; (i = VSETVL32(len)) > 0; len -= i) {
-        curVal = VADD_FLOAT(curVal, slope_vec, i);
+        V_ELT_FLOAT curVal = VADD1_FLOAT(coef, (float) done * slope + offset, i);
         VSTORE_FLOAT(dst_tmp, curVal, i);
         dst_tmp += i;
+        done += i;
     }
 }
 
